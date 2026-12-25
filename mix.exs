@@ -1,7 +1,7 @@
 defmodule Combo.Ecto.Mixfile do
   use Mix.Project
 
-  @version "0.2.0"
+  @version "0.3.0"
   @description "Provides Ecto integration for Combo."
   @source_url "https://github.com/combo-lab/combo_ecto"
   @changelog_url "https://github.com/combo-lab/combo_ecto/blob/v#{@version}/CHANGELOG.md"
