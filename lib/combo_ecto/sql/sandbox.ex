@@ -107,8 +107,10 @@ defmodule Combo.Ecto.SQL.Sandbox do
   channels for allowing the sandbox.
 
       # room_channel.ex
+      @sql_sandbox Application.compile_env(:your_app, :sql_sandbox)
+
       def join("room:lobby", _payload, socket) do
-        allow_ecto_sandbox(socket)
+        if @sql_sandbox, do: allow_ecto_sandbox(socket)
         {:ok, socket}
       end
 
@@ -120,8 +122,11 @@ defmodule Combo.Ecto.SQL.Sandbox do
         )
       end
 
-  `allow/2` needs to be manually called once for each channel, at best directly
-  at the start of `c:Combo.Channel.join/3`.
+  `allow/2` needs to be manually called once for each channel, at best
+  directly at the start of `c:Combo.Channel.join/3`. As with the plug, guard
+  the call with the `:sql_sandbox` flag so it only runs during tests: `allow/2`
+  decodes metadata taken from a client-supplied header, so it must never run
+  in production.
 
   ## Concurrent end-to-end tests with external clients
 
@@ -303,10 +308,23 @@ defmodule Combo.Ecto.SQL.Sandbox do
     |> Base.url_decode64!()
     |> :erlang.binary_to_term()
     |> case do
-      {:v1, metadata} -> metadata
+      {:v1, metadata} -> validate_metadata(metadata)
       _ -> %{}
     end
   end
+
+  defp validate_metadata(%{repo: repo, owner: owner} = metadata) when is_pid(owner) do
+    trap_exit = Map.get(metadata, :trap_exit, false)
+
+    if is_boolean(trap_exit) and
+         (is_atom(repo) or (is_list(repo) and Enum.all?(repo, &is_atom/1))) do
+      %{repo: repo, owner: owner, trap_exit: trap_exit}
+    else
+      %{}
+    end
+  end
+
+  defp validate_metadata(_), do: %{}
 
   @doc """
   Decodes the given metadata and allows the current process
