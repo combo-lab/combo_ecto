@@ -25,7 +25,7 @@ defmodule Combo.Ecto.SQL.Sandbox do
   or any other plugs that may access the database.
 
   Then, within an acceptance test, checkout a sandboxed connection as before.
-  Use `metadata_for/2` helper to get the session metadata to that will allow
+  Use `metadata_for/2` helper to get the session metadata that will allow
   access to the test's connection. In general, you would write this:
 
       setup tags do
@@ -74,9 +74,9 @@ defmodule Combo.Ecto.SQL.Sandbox do
 
   ## Acceptance tests with channels
 
-  To support channels, in addition the above, you need to make it so each channel
-  is allowed within the sandbox. The first step is to access the relevant header
-  metadata.
+  To support channels, in addition to the above, you need to make it so each
+  channel is allowed within the sandbox. The first step is to access the
+  relevant header metadata.
 
   To do so, you must declare that you want to pass connection information to your
   socket. This is typically the user agent header, but it can be a custom x-header
@@ -147,7 +147,7 @@ defmodule Combo.Ecto.SQL.Sandbox do
   and DELETE requests to stop an active sandbox session. By default,
   the external client is expected to pass up the `"user-agent"` header
   containing serialized sandbox metadata returned from the POST request,
-  but this value may customized with the `:header` option.
+  but this value may be customized with the `:header` option.
 
   Finally, make sure your repository mode is set either to `:manual`
   or `{:shared, self()}` before the external client starts. This is
@@ -260,7 +260,7 @@ defmodule Combo.Ecto.SQL.Sandbox do
   ## Options
 
     * `:trap_exit` - if the browser being used for integration
-      testing navigates away from a page or aborts a AJAX request
+      testing navigates away from a page or aborts an AJAX request
       while the request process is talking to the database, it
       will corrupt the database connection and make the test fail.
       Therefore, to avoid intermittent tests, we recommend trapping
